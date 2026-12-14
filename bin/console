@@ -1,0 +1,22 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use App\Database;
+use App\ReportCommand;
+use App\TicketReport;
+use App\TicketRepository;
+use Symfony\Component\Console\Application;
+
+require dirname(__DIR__).'/vendor/autoload.php';
+
+$application = new Application('Support Reports');
+$application->add(new ReportCommand(static function (): array {
+    $repository = new TicketRepository(Database::connect());
+    $categories = require dirname(__DIR__).'/config/categories.php';
+
+    return (new TicketReport())->build($repository->fetchAll(), $categories);
+}));
+
+$application->run();
