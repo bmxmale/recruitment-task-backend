@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\CategoryPathTrait;
+use App\Ticket\CategoryPathTrait;
 use PHPUnit\Framework\TestCase;
 
 final class CategoryPathTest extends TestCase

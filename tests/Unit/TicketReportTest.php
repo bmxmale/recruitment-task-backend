@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\TicketReport;
+use App\Ticket\TicketReport;
 use PHPUnit\Framework\TestCase;
 
 final class TicketReportTest extends TestCase

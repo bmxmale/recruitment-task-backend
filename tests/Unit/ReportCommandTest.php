@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\ReportCommand;
+use App\Command\ReportCommand;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;

@@ -3,10 +3,10 @@
 
 declare(strict_types=1);
 
-use App\Database;
-use App\ReportCommand;
-use App\TicketReport;
-use App\TicketRepository;
+use App\Command\ReportCommand;
+use App\Persistence\Database;
+use App\Persistence\TicketRepository;
+use App\Ticket\TicketReport;
 use Symfony\Component\Console\Application;
 
 require dirname(__DIR__).'/vendor/autoload.php';

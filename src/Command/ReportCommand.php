@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App;
+namespace App\Command;
 
 use Closure;
 use Symfony\Component\Console\Command\Command;

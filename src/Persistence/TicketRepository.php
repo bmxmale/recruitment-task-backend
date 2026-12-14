@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App;
+namespace App\Persistence;
 
 use LogicException;
 use PDO;
@@ -20,5 +20,11 @@ final class TicketRepository
     {
         // TODO: Fetch the report rows with one SQL query.
         throw new LogicException('TODO: TicketRepository::fetchAll');
+    }
+
+    public function normalizeSubjectsForTeam(int $teamId): int
+    {
+        // TODO: Normalize ticket subjects for the given team and return the number of changed rows.
+        throw new LogicException('TODO: TicketRepository::normalizeSubjectsForTeam');
     }
 }

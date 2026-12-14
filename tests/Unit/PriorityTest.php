@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Priority;
+use App\Ticket\Priority;
 use PHPUnit\Framework\TestCase;
 
 final class PriorityTest extends TestCase

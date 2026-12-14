@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use App\Database;
-use App\TicketReport;
-use App\TicketRepository;
+use App\Persistence\Database;
+use App\Persistence\TicketRepository;
+use App\Ticket\TicketReport;
 use PHPUnit\Framework\TestCase;
 
 final class TicketReportIntegrationTest extends TestCase
