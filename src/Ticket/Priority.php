@@ -10,8 +10,8 @@ enum Priority: string
 {
     // TODO: Add the three priority cases.
 
-    public function rank(): int
+    public function responseTimeHours(): int
     {
-        throw new LogicException('TODO: Priority::rank');
+        throw new LogicException('TODO: Priority::responseTimeHours');
     }
 }

@@ -13,7 +13,7 @@ Jeżeli do rekrutacji udostępniono Ci osobne repozytorium, użyj jego adresu za
 
 ## 2. Zainstaluj zależności
 
-Potrzebujesz PHP 8.2 lub nowszego, `pdo_mysql`, rozszerzeń wymaganych przez PHPUnit oraz Composera. Do uruchomienia dołączonej bazy potrzebujesz też Dockera z Compose v2.
+Potrzebujesz PHP 8.2 lub nowszego z rozszerzeniami `intl`, `pdo_mysql` i wymaganymi przez PHPUnit oraz Composera. Do uruchomienia dołączonej bazy potrzebujesz też Dockera z Compose v2.
 
 ```sh
 composer install
@@ -27,6 +27,8 @@ php bin/console list
 ```
 
 Compose uruchamia MySQL 8.4 na `127.0.0.1:33077` i przy pierwszym starcie inicjalizuje pusty wolumen skryptem [`database/init.sql`](../database/init.sql). Polecenie `list` pozwala sprawdzić, czy Symfony Console widzi komendę `tickets:report`, zanim jeszcze uzupełnisz rozwiązanie.
+
+Jeśli w lokalnym wolumenie zostały wcześniejsze angielskie dane startowe, odtwórz bazę poleceniami `docker compose down -v` i `docker compose up -d --wait db`. Pierwsze polecenie usuwa dane z lokalnego wolumenu testowego.
 
 Po implementacji wygeneruj raport:
 

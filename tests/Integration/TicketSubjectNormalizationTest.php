@@ -14,14 +14,14 @@ final class TicketSubjectNormalizationTest extends TestCase
         $pdo->beginTransaction();
 
         try {
-            $pdo->exec("INSERT INTO teams (id, name) VALUES (901, 'Normalization test')");
+            $pdo->exec("INSERT INTO teams (id, name) VALUES (901, 'Test normalizacji')");
             $pdo->exec(<<<'SQL'
                 INSERT INTO tickets (id, subject, team_id, agent_id, category_id, priority) VALUES
                     (901, '  ŻÓŁĆ: VPN-42!  ', 901, 100, 13, 'high'),
-                    (902, 'MiXeD Case', 901, NULL, 12, 'normal'),
-                    (903, 'already lowercase', 901, NULL, 12, 'low'),
-                    (904, 'OTHER Team', 20, NULL, 21, 'normal'),
-                    (905, 'NO Team', NULL, NULL, 12, 'high')
+                    (902, 'ZaMÓwiEnie', 901, NULL, 12, 'normal'),
+                    (903, 'małe litery', 901, NULL, 12, 'low'),
+                    (904, 'INNY zespół', 20, NULL, 21, 'normal'),
+                    (905, 'BEZ zespołu', NULL, NULL, 12, 'high')
                 SQL);
             $readTickets = static fn (): array => $pdo->query(<<<'SQL'
                 SELECT id, subject, team_id, agent_id, category_id, priority
@@ -31,7 +31,7 @@ final class TicketSubjectNormalizationTest extends TestCase
                 SQL)->fetchAll();
             $expected = $readTickets();
             $expected[0]['subject'] = '  żółć: vpn-42!  ';
-            $expected[1]['subject'] = 'mixed case';
+            $expected[1]['subject'] = 'zamówienie';
             $repository = new TicketRepository($pdo);
 
             self::assertSame(2, $repository->normalizeSubjectsForTeam(901));

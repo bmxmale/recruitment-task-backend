@@ -14,9 +14,9 @@ require dirname(__DIR__).'/vendor/autoload.php';
 $application = new Application('Support Reports');
 $application->add(new ReportCommand(static function (): array {
     $repository = new TicketRepository(Database::connect());
-    $categories = require dirname(__DIR__).'/config/categories.php';
+    $categoryPaths = require dirname(__DIR__).'/config/category_paths.php';
 
-    return (new TicketReport())->build($repository->fetchAll(), $categories);
+    return (new TicketReport())->build($repository->fetchAll(), $categoryPaths);
 }));
 
 $application->run();

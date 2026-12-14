@@ -4,13 +4,14 @@
 
 ## Wymagania techniczne
 
-PHP 8.2+, PDO, Symfony Console, MySQL 8.4 i PHPUnit. Nie musisz dodawać pełnego frameworka Symfony, endpointów HTTP, ORM ani nowych zależności.
+PHP 8.2+ z `intl` i `pdo_mysql`, Symfony Console, MySQL 8.4 i PHPUnit. Nie musisz dodawać pełnego frameworka Symfony, endpointów HTTP, ORM ani nowych zależności.
 
 ## Struktura kodu
 
 - [`src/Command/`](src/Command/) — polecenie Symfony Console.
 - [`src/Persistence/`](src/Persistence/) — połączenie PDO i repozytorium zgłoszeń (odczyt i aktualizacja).
-- [`src/Ticket/`](src/Ticket/) — budowanie raportu, priorytety i ścieżki kategorii.
+- [`src/Ticket/`](src/Ticket/) — budowanie raportu, priorytety, numery referencyjne i sortowanie.
+- [`src/Search/`](src/Search/) — niezależne ćwiczenie z wyszukiwania binarnego.
 
 ## Treść zadania
 
@@ -23,24 +24,28 @@ PHP 8.2+, PDO, Symfony Console, MySQL 8.4 i PHPUnit. Nie musisz dodawać pełneg
 
 ### PHP
 
-1. **Enum i sortowanie — `Priority` i `TicketReport::sortByPriority()`.** Uzupełnij natywny enum typu `string` o wartości `high`, `normal`, `low`. Metoda `rank()` ma odzwierciedlać tę kolejność od najwyższego priorytetu; konkretne liczby i nazwy przypadków są dowolne. Sortowanie ma korzystać z enuma, zachować klucze liczbowe i tekstowe oraz nie zmieniać kolejności zgłoszeń o tym samym priorytecie.
-2. **Trait i rekurencja — `CategoryPathTrait::categoryPath()`.** W traicie używanym przez `TicketReport` rekurencyjnie przejdź drzewo w formacie z [`config/categories.php`](config/categories.php). Każdy węzeł ma `id`, `name` i tablicę `children`; identyfikatory są unikalne, a głębokość nie jest ograniczona na stałe. Zwróć ścieżkę od korzenia do wskazanej kategorii, np. `Product > Accounts > Permissions`. Dla kategorii głównej zwróć samą nazwę, a dla nieznanego ID rzuć `DomainException` z tym ID w wiadomości.
-3. **Obsługa błędów — `ReportCommand::execute()`.** Obsłuż osobno `Exception` (np. błąd PDO lub kodowania JSON) i pozostałe `Throwable` (np. `TypeError`). W obu przypadkach zwróć `Command::FAILURE` (`1`), zostaw stdout pusty, a na stderr wypisz odpowiednio `Report could not be generated.` lub `Unexpected application error.` — w jednej linii, bez szczegółów błędu. Przy powodzeniu stdout ma zawierać jedną listę JSON, stderr ma pozostać pusty, a kod wyjścia to `Command::SUCCESS` (`0`).
+1. **Enum — [`Priority`](src/Ticket/Priority.php).** Uzupełnij natywny enum typu `string` o wartości `high`, `normal`, `low`. Metoda `responseTimeHours()` ma zwracać maksymalny czas na pierwszą odpowiedź: odpowiednio 2, 8 i 24 godziny. Raport używa tej reguły do wypełnienia `response_time_hours`; priorytet nie wpływa na kolejność zgłoszeń.
+2. **Trait — [`TicketReferenceTrait::ticketReference()`](src/Ticket/TicketReferenceTrait.php).** Na podstawie dodatniego ID zbuduj numer referencyjny z prefiksem `TKT-` i co najmniej sześcioma cyframi: `42` → `TKT-000042`, `1234567` → `TKT-1234567`. Logika ma działać zarówno w raporcie, jak i w innej klasie korzystającej z traita (np. przy tworzeniu tematu powiadomienia), bez zależności od tych klas.
+3. **Sortowanie — [`TicketSubjectSorter::sort()`](src/Ticket/TicketSubjectSorter.php).** Posortuj zgłoszenia rosnąco po `subject` według polskiej kolejności alfabetycznej (`pl_PL`), bez rozróżniania wielkości liter, ale z rozróżnianiem polskich znaków (np. `L` przed `Ł`, `Z` przed `Ź` przed `Ż`). Zachowaj klucze liczbowe i tekstowe, wartości oraz kolejność zgłoszeń, których tematy są równe według tego porównania. Dane wejściowe nie muszą zawierać priorytetu.
+4. **Rekurencja — [`NumberGuesser::find()`](src/Search/NumberGuesser.php).** Odgadnij ukrytą liczbę całkowitą w domkniętym zakresie `[$min, $max]` metodą rekurencyjnego wyszukiwania binarnego. Wywołanie `$compare($guess)` zwraca wartość ujemną, gdy ukryta liczba jest mniejsza od próby, `0` przy trafieniu i wartość dodatnią, gdy jest większa. Zwróć odgadniętą liczbę lub `null`, jeśli jej nie ma w zakresie. Dla pustego zakresu nie wywołuj `$compare`. Granice mieszczą się między −1 000 000 000 i 1 000 000 000; dla zakresu od 1 do 1 000 000 wystarczy najwyżej 20 prób. To osobne zadanie sprawdzane testem, bez zmian w CLI.
+5. **Obsługa błędów — `ReportCommand::execute()`.** Obsłuż osobno `Exception` (np. błąd PDO lub kodowania JSON) i pozostałe `Throwable` (np. `TypeError`). W obu przypadkach zwróć `Command::FAILURE` (`1`), zostaw stdout pusty, a na stderr wypisz odpowiednio `Report could not be generated.` lub `Unexpected application error.` — w jednej linii, bez szczegółów błędu. Przy powodzeniu stdout ma zawierać jedną listę JSON, stderr ma pozostać pusty, a kod wyjścia to `Command::SUCCESS` (`0`).
 
 ## Sprawdzenie rozwiązania
 
 Warunkiem zaliczenia jest przejście całego `composer test` bez wyłączania ani zmieniania dostarczonych testów i danych startowych. W przeglądzie kodu sprawdzimy też, czy rozwiązanie spełnia opisane wymagania techniczne.
 
-Polecenie `php bin/console tickets:report` na danych startowych ma zwrócić zgłoszenia w kolejności `102, 105, 101, 106, 103`. Pierwszy rekord:
+Polecenie `php bin/console tickets:report` na danych startowych ma zwrócić zgłoszenia w kolejności `107, 108, 105, 102, 106, 103, 101`. Tematy zaczynają się kolejno od `C`, `Ć`, `L`, `Ł`, `Z`, `Ź`, `Ż`. Pierwszy rekord:
 
 ```json
 {
-  "id": 102,
-  "subject": "Access denied",
-  "team": "Operations",
-  "agent": "Alex",
-  "priority": "high",
-  "category_path": "Product > Accounts > Permissions"
+  "id": 107,
+  "reference": "TKT-000107",
+  "subject": "Cło naliczone błędnie",
+  "team": "Rozliczenia",
+  "agent": "Michał Żak",
+  "priority": "low",
+  "response_time_hours": 24,
+  "category_path": "Rozliczenia > Faktury"
 }
 ```
 
